@@ -1,7 +1,7 @@
 # Community area boundaries
 
 `community_areas.geojson` holds the 77 Chicago community area polygons, for filled maps in
-Tableau and Power BI.
+Tableau.
 
 ## Fields
 

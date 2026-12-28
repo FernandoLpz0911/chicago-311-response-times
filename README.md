@@ -7,8 +7,8 @@
 When Chicagoans call 311 about a pothole, graffiti, or a broken streetlight, how long do they
 wait, and does it depend on where they live or how they report it? This project loads every
 311 service request since 2023 from the [Chicago Data Portal](https://data.cityofchicago.org/d/v6vf-nfxy)
-into PostgreSQL, answers those questions in SQL, and shows the answers in Tableau and Power BI
-dashboards. It is also a test-automation project: the pipeline and SQL are covered by pytest,
+into PostgreSQL, answers those questions in SQL, and exports the results for a Tableau
+workbook. It is also a test-automation project: the pipeline and SQL are covered by pytest,
 and a Playwright suite checks the live portal nightly and on every push for changes that would break the load.
 
 ![Bar chart of median days to close for the 12 most common Chicago 311 request types](docs/screenshot.png)
@@ -30,8 +30,9 @@ SQL that produced it in [sql/analysis/](sql/analysis/).
 
 ## Dashboards
 
-- Tableau Public: see [dashboards/tableau/](dashboards/tableau/)
-- Power BI: see [dashboards/powerbi/](dashboards/powerbi/)
+The Tableau workbook is not published yet. Its design is in
+[dashboards/tableau/sketch.md](dashboards/tableau/sketch.md) and the build steps are in
+[dashboards/tableau/BUILD.md](dashboards/tableau/BUILD.md).
 
 ## How it works
 
@@ -41,14 +42,13 @@ Socrata API (v6vf-nfxy)
   -> raw.service_requests      upsert by sr_number; watermark saved in the same transaction
   -> mart.* views              cleaning, monthly / area / channel / backlog aggregates
   -> chi311 export    CSVs for Tableau Public
-     Power BI         imports the mart views directly
 ```
 
 | Path | What it holds |
 |---|---|
 | `pipeline/` | Python loader: extract, transform, load, export, CLI |
 | `sql/schema/` | tables: `raw.service_requests`, `meta.load_state`, `ref.community_areas` |
-| `sql/views/` | analysis views in schema `mart`, shared by both dashboards |
+| `sql/views/` | analysis views in schema `mart`, used by the exports and analysis |
 | `sql/analysis/` | one query per finding |
 | `tests/` | pytest unit and integration tests |
 | `e2e/` | Playwright TypeScript tests against the live portal |
@@ -127,3 +127,7 @@ are attached to the workflow run.
 - The portal answers queries from several copies of the data, and a newly stamped batch can be missing from some copies for half an hour or more. Each `chi311 load` therefore rereads the last day behind its saved watermark. A row still missing after a day is picked up the next time it changes.
 - Timestamps are Chicago local time with no time zone, as published.
 - Some request types (for example aircraft noise complaints) close almost instantly by design. Compare response times within a type, not across types.
+
+## License
+
+[MIT](LICENSE). The 311 data comes from the City of Chicago and is not covered by it.
