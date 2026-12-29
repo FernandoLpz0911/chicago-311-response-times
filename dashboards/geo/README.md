@@ -1,14 +1,12 @@
 # Community area boundaries
 
 `community_areas.geojson` holds the 77 Chicago community area polygons, for filled maps in
-Tableau and Power BI.
+Tableau.
 
 ## Fields
 
-| Field | Type | Joins to |
-|-------|------|----------|
-| `community_area` | integer, 1–77 | `community_area` in every export that has it, such as `v_area_centroid.csv` and `v_area_type.csv` |
-| `area_name` | text, upper case | `area_name` in `v_area_centroid.csv` (names match for all 77 areas) |
+- `community_area`: integer, 1 to 77. Joins to `community_area` in any export that has it.
+- `area_name`: text, upper case. Joins to `area_name` in `v_area_centroid.csv`; all 77 names match.
 
 Coordinates are WGS 84 longitude and latitude (the GeoJSON default), as MultiPolygons.
 
@@ -30,6 +28,6 @@ Changes from the portal file, to make the join work without type conversions:
 
 ## Using it in Tableau
 
-Upload the file as a spatial file (in Tableau Public's web editor, or **Connect > To a File >
-Spatial file** in Tableau Desktop), then add the export CSV as a second connection and relate
+Upload the file as a spatial file (in Tableau Public's web editor, or Connect > To a File >
+Spatial file in Tableau Desktop), then add the export CSV as a second connection and relate
 or join the two on `community_area`. Both sides are whole numbers, so the join works as is.

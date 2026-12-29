@@ -43,7 +43,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 @pytest.fixture
 def raw_rows():
-    """13 API-shaped rows; see the table in the implementation plan, Task 4."""
+    """13 rows shaped like the API's response, with the awkward cases the views must handle."""
     return json.loads((FIXTURES / "sample_311.json").read_text())
 
 
