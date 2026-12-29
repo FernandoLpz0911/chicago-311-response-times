@@ -23,8 +23,10 @@ def test_long_tail_types_needs_real_volume(loaded):
 def test_area_gap_needs_real_volume(loaded):
     columns, rows = _run(loaded, "02_area_gap_within_type.sql")
     assert columns == [
-        "sr_type", "fastest_area", "fastest_median_hours",
-        "slowest_area", "slowest_median_hours", "gap_ratio",
+        "sr_type",
+        "fastest_area", "fastest_median_hours", "fastest_low", "fastest_high",
+        "slowest_area", "slowest_median_hours", "slowest_low", "slowest_high",
+        "gap_ratio",
     ]
     assert rows == []  # fixture areas have fewer than 50 completed requests per type
 
@@ -85,4 +87,17 @@ def test_closed_within_30_days_counts_open_requests(conn, raw_rows):
     assert columns == ["sr_type", "requests", "pct_2023", "pct_2024", "pct_2025", "pct_2026"]
     assert [tuple(r.values()) for r in rows] == [
         (raw_rows[0]["sr_type"], 4, None, None, Decimal("50.0"), None),
+    ]
+
+
+def test_median_with_open_requests(loaded):
+    columns, rows = _run(loaded, "06_median_with_open_requests.sql")
+    assert columns == [
+        "sr_type", "requests", "still_open",
+        "median_2023", "median_2024", "median_2025", "median_2026",
+    ]
+    # Counting the open requests moves both medians up from the 17 and 16 hours in 03.
+    assert [(r["sr_type"], r["still_open"], r["median_2024"]) for r in rows] == [
+        (POTHOLE, 1, Decimal("24.0")),
+        (GRAFFITI, 1, Decimal("30.0")),
     ]

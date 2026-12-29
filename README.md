@@ -39,11 +39,12 @@ Socrata API (v6vf-nfxy)
   -> chi311 load      pages through changes since the last run, keyset on (:updated_at, :id)
   -> raw.service_requests      upsert by sr_number; watermark saved in the same transaction
   -> mart.* views              cleaning, monthly / area / channel / backlog aggregates
+  -> mart.area_type   stored copy of the area summary, recalculated after each load
   -> chi311 export    CSVs for Tableau Public
 ```
 
 - `pipeline/`: the Python loader and its command line
-- `sql/schema/`: the tables `raw.service_requests`, `meta.load_state`, `ref.community_areas`
+- `sql/schema/`: numbered files that run once each; the tables `raw.service_requests`, `meta.load_state`, `ref.community_areas`
 - `sql/views/`: analysis views in schema `mart`, used by the exports and analysis
 - `sql/analysis/`: one query per finding
 - `tests/`: pytest unit and integration tests
@@ -63,7 +64,7 @@ Socrata API (v6vf-nfxy)
   see [docs/findings.md](docs/findings.md)) are dropped. The city does not say why they close so
   fast (likely a report closed because a work order already exists), and they pull medians toward
   zero. Set the cutoff to 0 to keep them (see below).
-- Response time is `closed_date - created_date`, for completed requests only.
+- Response time is `closed_date - created_date`, for completed requests only. `mart.v_type_year_wait` also counts open requests, as "at least this long so far" (a Kaplan-Meier median).
 - Completed requests with no `closed_date`, or one before `created_date`, are listed in `mart.v_data_issues` instead of being dropped silently.
 - Areas are compared by community area (77, stable for decades), not by ward: ward boundaries were redrawn in May 2023, so 2023 ward values mix two maps.
 
@@ -80,7 +81,10 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/chi311 load         # first run: about 7.5 million rows; later runs: only changes
 .venv/bin/chi311 prune        # lists rows the portal has deleted; --apply removes them
 .venv/bin/chi311 export       # CSVs in exports/
+.venv/bin/chi311 findings     # reruns every query in sql/analysis/ into docs/numbers/
 ```
+
+Run `migrate` again after pulling changes. It keeps the loaded rows.
 
 Set `SOCRATA_APP_TOKEN` for higher API rate limits (optional). Set `DATABASE_URL` to use a
 database other than the local Docker one.
@@ -105,6 +109,7 @@ pytest (the code in this repo; coverage is reported to Codecov):
 - A re-run that duplicates rows, an update that fails to overwrite, and a crash that advances the watermark past rows that were never saved.
 - Wrong numbers in any view. Every view is checked against values worked out by hand from a 13-row fixture that includes a duplicate, an info call, an open request, a canceled request, and two broken timestamps.
 - A cleanup that deletes too much: a row that only moved to another month, a row still being published, or a portal that suddenly answers with almost nothing.
+- A median that ignores open requests. The view is checked by hand and against a second version written in Python.
 - Exports with missing columns or rows.
 
 Playwright (the live Chicago Data Portal, nightly and when the tests change):
@@ -123,6 +128,7 @@ are attached to the workflow run.
 - The portal sometimes re-publishes the whole dataset, which resets `:updated_at` on every row. The next `chi311 load` then refetches everything. That is slow but correct, because the load is idempotent.
 - The incremental load cannot see deletions, so rows deleted on the portal stay until `chi311 prune --apply` removes them. It compares row counts by month, so a month with one deleted row and one row not loaded yet looks fine until the next load.
 - The portal answers queries from several copies of the data, and a newly stamped batch can be missing from some copies for half an hour or more. Each `chi311 load` therefore rereads the last day behind its saved watermark. An older copy never replaces a newer version of the same row. A row still missing after a day is picked up the next time it changes.
+- The clock starts when someone reports a problem, not when it began. A [Cornell Tech study](https://news.cornell.edu/node/327708) of over a million reports in New York and Chicago found that some neighborhoods report up to three times faster than others, so a fast close does not mean a short problem.
 - Timestamps are Chicago local time with no time zone, as published.
 - Some request types (for example aircraft noise complaints) close almost instantly by design. Compare response times within a type, not across types.
 
