@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/FernandoLpz0911/chicago-311-response-times/actions/workflows/ci.yml/badge.svg)](https://github.com/FernandoLpz0911/chicago-311-response-times/actions/workflows/ci.yml)
 [![E2E](https://github.com/FernandoLpz0911/chicago-311-response-times/actions/workflows/e2e.yml/badge.svg)](https://github.com/FernandoLpz0911/chicago-311-response-times/actions/workflows/e2e.yml)
-[![codecov](https://codecov.io/gh/FernandoLpz0911/chicago-311-response-times/branch/main/graph/badge.svg)](https://codecov.io/gh/FernandoLpz0911/chicago-311-response-times)
+[![codecov](https://codecov.io/gh/FernandoLpz0911/chicago-311-response-times/branch/dev/graph/badge.svg)](https://codecov.io/gh/FernandoLpz0911/chicago-311-response-times)
 
 When Chicagoans call 311 about a pothole, graffiti, or a broken streetlight, how long do they
 wait, and does it depend on where they live or how they report it? This project loads every
@@ -78,6 +78,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/chi311 migrate      # create tables and views
 .venv/bin/chi311 load-areas   # 77 community area names
 .venv/bin/chi311 load         # first run: about 7.5 million rows; later runs: only changes
+.venv/bin/chi311 prune        # lists rows the portal has deleted; --apply removes them
 .venv/bin/chi311 export       # CSVs in exports/
 ```
 
@@ -103,6 +104,7 @@ pytest (the code in this repo; coverage is reported to Codecov):
 - Type mistakes when parsing API rows: time zones, booleans, numbers sent as strings, missing fields.
 - A re-run that duplicates rows, an update that fails to overwrite, and a crash that advances the watermark past rows that were never saved.
 - Wrong numbers in any view. Every view is checked against values worked out by hand from a 13-row fixture that includes a duplicate, an info call, an open request, a canceled request, and two broken timestamps.
+- A cleanup that deletes too much: a row that only moved to another month, a row still being published, or a portal that suddenly answers with almost nothing.
 - Exports with missing columns or rows.
 
 Playwright (the live Chicago Data Portal, nightly and on every push):
@@ -119,7 +121,7 @@ are attached to the workflow run.
 ## Known limitations
 
 - The portal sometimes re-publishes the whole dataset, which resets `:updated_at` on every row. The next `chi311 load` then refetches everything. That is slow but correct, because the load is idempotent.
-- Rows deleted on the portal stay in `raw.service_requests`, because the incremental load cannot see deletions.
+- The incremental load cannot see deletions, so rows deleted on the portal stay until `chi311 prune --apply` removes them. It compares row counts by month, so a month with one deleted row and one row not loaded yet looks fine until the next load.
 - The portal answers queries from several copies of the data, and a newly stamped batch can be missing from some copies for half an hour or more. Each `chi311 load` therefore rereads the last day behind its saved watermark. A row still missing after a day is picked up the next time it changes.
 - Timestamps are Chicago local time with no time zone, as published.
 - Some request types (for example aircraft noise complaints) close almost instantly by design. Compare response times within a type, not across types.
