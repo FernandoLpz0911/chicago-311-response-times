@@ -30,9 +30,7 @@ SQL that produced it in [sql/analysis/](sql/analysis/).
 
 ## Dashboards
 
-The Tableau workbook is not published yet. Its design is in
-[dashboards/tableau/sketch.md](dashboards/tableau/sketch.md) and the build steps are in
-[dashboards/tableau/BUILD.md](dashboards/tableau/BUILD.md).
+The Tableau workbook is not published yet. `chi311 export` writes the CSVs it will use.
 
 ## How it works
 
@@ -44,15 +42,13 @@ Socrata API (v6vf-nfxy)
   -> chi311 export    CSVs for Tableau Public
 ```
 
-| Path | What it holds |
-|---|---|
-| `pipeline/` | Python loader: extract, transform, load, export, CLI |
-| `sql/schema/` | tables: `raw.service_requests`, `meta.load_state`, `ref.community_areas` |
-| `sql/views/` | analysis views in schema `mart`, used by the exports and analysis |
-| `sql/analysis/` | one query per finding |
-| `tests/` | pytest unit and integration tests |
-| `e2e/` | Playwright TypeScript tests against the live portal |
-| `dashboards/geo/` | community area boundaries (GeoJSON) for filled maps |
+- `pipeline/`: the Python loader and its command line
+- `sql/schema/`: the tables `raw.service_requests`, `meta.load_state`, `ref.community_areas`
+- `sql/views/`: analysis views in schema `mart`, used by the exports and analysis
+- `sql/analysis/`: one query per finding
+- `tests/`: pytest unit and integration tests
+- `e2e/`: Playwright TypeScript tests against the live portal
+- `dashboards/geo/`: community area boundaries (GeoJSON) for filled maps
 
 ### Cleaning rules
 
@@ -101,7 +97,7 @@ cd e2e && npm install && npx playwright install chromium && npx playwright test
 
 ## What the tests catch
 
-**pytest** (the code in this repo; coverage is reported to Codecov):
+pytest (the code in this repo; coverage is reported to Codecov):
 
 - API paging that skips or repeats rows, and wrong retry behavior on rate limits and server errors.
 - Type mistakes when parsing API rows: time zones, booleans, numbers sent as strings, missing fields.
@@ -109,7 +105,7 @@ cd e2e && npm install && npx playwright install chromium && npx playwright test
 - Wrong numbers in any view. Every view is checked against values worked out by hand from a 13-row fixture that includes a duplicate, an info call, an open request, a canceled request, and two broken timestamps.
 - Exports with missing columns or rows.
 
-**Playwright** (the live Chicago Data Portal, nightly and on every push):
+Playwright (the live Chicago Data Portal, nightly and on every push):
 
 - A renamed, removed, or retyped field the loader depends on.
 - A change in timestamp format, `$where` filtering, `$limit`, or keyset ordering that would make an incremental load skip or repeat rows.
