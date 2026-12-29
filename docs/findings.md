@@ -111,6 +111,10 @@ understated, and the 2026 building violation figure is the least reliable: about
 have this problem, because nearly all of those requests are closed. Tree types are seasonal and
 depend on storms, so one partial year can move them a lot.
 
+[sql/analysis/05_closed_within_30_days.sql](../sql/analysis/05_closed_within_30_days.sql) asks the
+same question in a way that counts open requests: what share was closed within 30 days?
+<!-- TODO(Fernando): run it on the full database and add the numbers here. -->
+
 ## 4. How you report a problem mostly does not matter, except for building violations
 
 The query compares the median response by intake channel (phone, website, mobile app) within each

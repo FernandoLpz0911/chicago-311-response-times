@@ -62,3 +62,27 @@ def test_origin_effect(loaded):
         (POTHOLE, 6, Decimal("17.0"), Decimal("48.0"), Decimal("4.0")),
         (GRAFFITI, 3, Decimal("30.0"), Decimal("2.0"), None),
     ]
+
+
+def test_closed_within_30_days_counts_open_requests(conn, raw_rows):
+    from pipeline.load import load_page
+
+    def request(n, created, status, closed=None):
+        return {**raw_rows[0], ":id": f"row-{n}", "sr_number": f"SR25-{n}", "status": status,
+                "created_date": f"{created}T08:00:00.000",
+                "closed_date": closed and f"{closed}T08:00:00.000"}
+
+    load_page(conn, [
+        request(1, "2025-01-01", "Completed", "2025-01-31"),  # day 30 exactly: in time
+        request(2, "2025-01-01", "Completed", "2025-02-01"),  # one day late
+        request(3, "2025-01-01", "Open"),                     # still open: not in time
+        request(4, "2025-01-01", "Canceled"),                 # left out
+        request(5, "2025-05-02", "Completed", "2025-05-03"),  # exactly 30 days old: counted
+        request(6, "2025-05-03", "Completed", "2025-05-04"),  # too new to judge
+        request(7, "2025-06-01", "Open"),                     # newest request in the data
+    ])
+    columns, rows = _run(conn, "05_closed_within_30_days.sql")
+    assert columns == ["sr_type", "requests", "pct_2023", "pct_2024", "pct_2025", "pct_2026"]
+    assert [tuple(r.values()) for r in rows] == [
+        (raw_rows[0]["sr_type"], 4, None, None, Decimal("50.0"), None),
+    ]
