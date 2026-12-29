@@ -1,7 +1,11 @@
 name: E2E
 
 on:
+  # Only when the tests themselves change, so a portal outage does not fail other work.
   push:
+    paths:
+      - "e2e/**"
+      - ".github/workflows/e2e.yml"
   schedule:
     # Daily at 11:00 UTC (6:00 CDT, 5:00 CST). A failure with no code change means the
     # portal changed.

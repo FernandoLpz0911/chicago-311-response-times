@@ -9,7 +9,7 @@ wait, and does it depend on where they live or how they report it? This project 
 311 service request since 2023 from the [Chicago Data Portal](https://data.cityofchicago.org/d/v6vf-nfxy)
 into PostgreSQL, answers those questions in SQL, and exports the results for a Tableau
 workbook. It is also a test-automation project: the pipeline and SQL are covered by pytest,
-and a Playwright suite checks the live portal nightly and on every push for changes that would break the load.
+and a Playwright suite checks the live portal nightly for changes that would break the load.
 
 ![Bar chart of median days to close for the 12 most common Chicago 311 request types](docs/screenshot.png)
 
@@ -107,7 +107,7 @@ pytest (the code in this repo; coverage is reported to Codecov):
 - A cleanup that deletes too much: a row that only moved to another month, a row still being published, or a portal that suddenly answers with almost nothing.
 - Exports with missing columns or rows.
 
-Playwright (the live Chicago Data Portal, nightly and on every push):
+Playwright (the live Chicago Data Portal, nightly and when the tests change):
 
 - A renamed, removed, or retyped field the loader depends on.
 - A change in timestamp format, `$where` filtering, `$limit`, or keyset ordering that would make an incremental load skip or repeat rows.
@@ -122,7 +122,7 @@ are attached to the workflow run.
 
 - The portal sometimes re-publishes the whole dataset, which resets `:updated_at` on every row. The next `chi311 load` then refetches everything. That is slow but correct, because the load is idempotent.
 - The incremental load cannot see deletions, so rows deleted on the portal stay until `chi311 prune --apply` removes them. It compares row counts by month, so a month with one deleted row and one row not loaded yet looks fine until the next load.
-- The portal answers queries from several copies of the data, and a newly stamped batch can be missing from some copies for half an hour or more. Each `chi311 load` therefore rereads the last day behind its saved watermark. A row still missing after a day is picked up the next time it changes.
+- The portal answers queries from several copies of the data, and a newly stamped batch can be missing from some copies for half an hour or more. Each `chi311 load` therefore rereads the last day behind its saved watermark. An older copy never replaces a newer version of the same row. A row still missing after a day is picked up the next time it changes.
 - Timestamps are Chicago local time with no time zone, as published.
 - Some request types (for example aircraft noise complaints) close almost instantly by design. Compare response times within a type, not across types.
 

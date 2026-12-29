@@ -12,12 +12,15 @@ from pipeline.config import DATASET_URL, PAGE_SIZE, REREAD_WINDOW, SEED_DATE
 from pipeline.extract import Watermark, iter_pages, rewind, watermark_from_row
 from pipeline.transform import COLUMNS, parse_record
 
+# The portal can answer from a copy that is behind, so an older version of a row never replaces a
+# newer one.
 _UPSERT = (
     f"INSERT INTO raw.service_requests ({', '.join(COLUMNS)}) "
     f"VALUES ({', '.join(f'%({c})s' for c in COLUMNS)}) "
     "ON CONFLICT (sr_number) DO UPDATE SET "
     + ", ".join(f"{c} = EXCLUDED.{c}" for c in COLUMNS if c != "sr_number")
-    + ", loaded_at = now()"
+    + ", loaded_at = now() "
+    "WHERE EXCLUDED.source_updated_at >= service_requests.source_updated_at"
 )
 
 
