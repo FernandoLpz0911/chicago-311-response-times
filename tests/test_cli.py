@@ -17,9 +17,11 @@ def test_requires_a_command():
 
 def test_migrate_command(conn, database_url, monkeypatch, capsys):
     monkeypatch.setenv("DATABASE_URL", database_url)
+    conn.execute("DELETE FROM meta.schema_file WHERE name LIKE '002%'")
     assert cli.main(["migrate"]) == 0
     out = capsys.readouterr().out
     assert "applied schema/002_raw_service_requests.sql" in out
+    assert "004_ref" not in out
     assert "applied views/010_v_requests_clean.sql" in out
 
 
@@ -51,6 +53,23 @@ def test_export_command(loaded, database_url, monkeypatch, tmp_path, capsys):
     assert cli.main(["export", "--out", str(tmp_path)]) == 0
     assert "v_origin: 7 rows" in capsys.readouterr().out
     assert (tmp_path / "v_city_month.csv").is_file()
+
+
+def test_refresh_command(loaded, database_url, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    assert cli.main(["refresh"]) == 0
+    assert loaded.execute("SELECT count(*) FROM mart.area_type").fetchone() == (3,)
+
+
+def test_findings_command(loaded, database_url, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    assert cli.main(["findings", "--out", str(tmp_path)]) == 0
+    assert "03_yoy_top_types: 2 rows" in capsys.readouterr().out
+    assert (tmp_path / "00_data.csv").read_text().splitlines() == [
+        "newest_request,requests_loaded,requests_after_cleaning,completed",
+        "2024-02-25 08:00:00,13,9,6",
+    ]
+    assert len(list(tmp_path.glob("*.csv"))) == 7
 
 
 @pytest.mark.parametrize(("args", "expected"), [([], 6), (["--min-minutes", "0"], 0)])

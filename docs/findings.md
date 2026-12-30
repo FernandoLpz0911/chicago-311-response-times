@@ -9,7 +9,8 @@ The data is every 311 service request created from 2023-01-01 to 2026-11-01 on t
 closures, 2,747,930 requests remain, and 2,475,704 of them are completed with a usable response
 time.
 
-These findings and their numbers come from the 2026-11-04 export and are not rerun automatically.
+These findings and their numbers come from the 2026-11-04 export. `chi311 findings` reruns every
+query on the current data and writes one CSV each to `docs/numbers/`.
 
 Response time is `closed_date - created_date` for completed requests. All figures are
 medians unless stated, because a few requests that stay open for years would distort a mean.
@@ -18,7 +19,7 @@ Caveats that apply to every finding:
 
 - Requests that are still open have no response time, so they are left out. The slowest requests
   are the most likely to still be open, which makes recent medians look faster than they will
-  be once those requests close. 2026 is also a partial year.
+  be once those requests close. 2026 is also a partial year. Query 06 counts them.
 - Requests closed within 6 minutes of being opened ("instant closures") are left out: 99,516
   requests, 3.9% of those completed. The city does not say why they close so fast; a likely cause
   is a call taker closing a report because a work order for the same problem already exists.
@@ -76,8 +77,9 @@ An abandoned vehicle reported in Lincoln Park waits a median of 18 days; in the 
 
 Query: [sql/analysis/02_area_gap_within_type.sql](../sql/analysis/02_area_gap_within_type.sql)
 
-The comparison picks the two extremes out of 77 areas and does not account for how
-many requests an area sends or how serious they are. Building Violation has the widest gap, but
+The comparison picks the two extremes out of 77 areas, so there will always be some gap. The query
+also gives a 95% range for each median. If the two ranges overlap, the gap could be chance. It does
+not account for how serious the requests are. Building Violation has the widest gap, but
 it covers many different kinds of problem, so the gap may reflect what gets reported in each
 area as much as how fast it is handled.
 
@@ -110,6 +112,12 @@ understated, and the 2026 building violation figure is the least reliable: about
 2026 building violations are still open. The 2023 to 2025 building violation trend does not
 have this problem, because nearly all of those requests are closed. Tree types are seasonal and
 depend on storms, so one partial year can move them a lot.
+
+[sql/analysis/05_closed_within_30_days.sql](../sql/analysis/05_closed_within_30_days.sql) asks the
+same question in a way that counts open requests: what share was closed within 30 days?
+[sql/analysis/06_median_with_open_requests.sql](../sql/analysis/06_median_with_open_requests.sql)
+gives the medians above with open requests counted as "at least this long so far".
+<!-- TODO(Fernando): run chi311 findings on the full database and add the numbers from 05 and 06 here. -->
 
 ## 4. How you report a problem mostly does not matter, except for building violations
 

@@ -158,6 +158,37 @@ test('keyset condition agrees with :id order inside one shared :updated_at', asy
   expect(next.map((r) => r[':id'])).toEqual([r2[':id'], r3[':id']]);
 });
 
+// The queries pipeline/prune.py uses to find deleted rows.
+test('monthly counts agree with the rows they count', async ({ request }) => {
+  const window = "created_date >= '2024-06-01' AND created_date < '2024-08-01'";
+  const months = await soql(request, {
+    $select: 'date_trunc_ym(created_date) as month,count(*) as n',
+    $where: window,
+    $group: 'month',
+    $order: 'month',
+  });
+  expect(months.map((m) => m.month)).toEqual(['2024-06-01T00:00:00.000', '2024-07-01T00:00:00.000']);
+  const [total] = await soql(request, { $select: 'count(*) as n', $where: window });
+  expect(Number(months[0].n) + Number(months[1].n)).toBe(Number(total.n));
+});
+
+test('requests can be paged and looked up by sr_number', async ({ request }) => {
+  const base = { $select: 'sr_number', $order: 'sr_number' };
+  const ten = await soql(request, { ...base, $where: ONE_DAY, $limit: '10' });
+  const ids = ten.map((r) => String(r.sr_number));
+  const rest = await soql(request, {
+    ...base,
+    $where: `${ONE_DAY} AND sr_number > '${ids[4]}'`,
+    $limit: '5',
+  });
+  expect(rest.map((r) => r.sr_number)).toEqual(ids.slice(5));
+  const found = await soql(request, {
+    $select: 'sr_number',
+    $where: `sr_number in ('${ids[0]}','${ids[1]}','SR00-00000000')`,
+  });
+  expect(found.map((r) => r.sr_number).sort()).toEqual(ids.slice(0, 2));
+});
+
 test('a malformed query is rejected with HTTP 400 and an error code', async ({ request }) => {
   const response = await request.get(RESOURCE, {
     params: { $where: 'no_such_column > 1', $limit: '1' },

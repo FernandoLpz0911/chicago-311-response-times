@@ -48,6 +48,19 @@ def test_load_page_is_idempotent(conn, raw_rows):
     assert _count(conn) == 13
 
 
+def test_older_copy_does_not_replace_a_newer_one(conn, raw_rows):
+    stale = next(r for r in raw_rows if r["sr_number"] == "SR24-00000005")
+    closed = stale | {
+        ":updated_at": "2024-03-02T06:00:00.000Z",
+        "status": "Completed",
+        "closed_date": "2024-02-21T12:00:00.000",
+    }
+    load_page(conn, [closed])
+    before = _snapshot(conn)
+    load_page(conn, [stale])
+    assert _snapshot(conn) == before
+
+
 def test_updated_record_overwrites_earlier_version(conn, raw_rows):
     load_page(conn, raw_rows)
     open_pothole = next(r for r in raw_rows if r["sr_number"] == "SR24-00000005")
