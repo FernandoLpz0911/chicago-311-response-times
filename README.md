@@ -32,6 +32,14 @@ SQL that produced it in [sql/analysis/](sql/analysis/).
 
 The Tableau workbook is not published yet. `chi311 export` writes the CSVs it will use.
 
+## API
+
+`chicago-311-api/` is a small Spring Boot service that serves the same `mart` views as JSON
+over JDBC, so a dashboard or another app can read the figures without touching the database.
+It has four endpoints: citywide monthly figures, response times by request type, the monthly
+series per type, and the open-request backlog by type and age. The controllers have web-layer
+tests that mock the data access, so they run without a database. See `chicago-311-api/README.md`.
+
 ## How it works
 
 ```
@@ -42,6 +50,7 @@ Socrata API (v6vf-nfxy)
   -> chi311 export    CSVs for Tableau Public
 ```
 
+- `chicago-311-api/`: a Spring Boot service that serves the `mart` views as JSON
 - `pipeline/`: the Python loader and its command line
 - `sql/schema/`: the tables `raw.service_requests`, `meta.load_state`, `ref.community_areas`
 - `sql/views/`: analysis views in schema `mart`, used by the exports and analysis
