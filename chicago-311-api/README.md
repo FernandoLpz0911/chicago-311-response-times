@@ -49,6 +49,38 @@ Example:
       { "type": "Graffiti Removal", "requests": 3000, "completed": 2950, "medianHours": 12.0, "p90Hours": 36.0 }
     ]
 
+### GET /api/types/monthly
+
+The monthly series for every type, or for one type with `?type=`. Backed by `mart.v_type_month`.
+Fields match `/api/city/monthly` with an added `type`.
+
+    GET /api/types/monthly?type=Pothole
+
+    [
+      { "type": "Pothole", "month": "2024-01-01", "requests": 500, "completed": 480, "medianHours": 48.0, "p90Hours": 240.0 }
+    ]
+
+### GET /api/backlog
+
+Requests still open, grouped by type and how long they have waited. Backed by `mart.v_backlog`.
+Age is measured from the snapshot time (the latest created date in the data), not from now, so
+the buckets do not drift between loads.
+
+Each item has:
+
+- `type`: the service-request type
+- `ageBucket`: one of `1: <1 day`, `2: 1-7 days`, `3: 7-30 days`, `4: 30-90 days`, `5: 90+ days`
+- `openRequests`: open requests of that type in that bucket
+
+Example:
+
+    GET /api/backlog
+
+    [
+      { "type": "Pothole", "ageBucket": "4: 30-90 days", "openRequests": 120 },
+      { "type": "Pothole", "ageBucket": "5: 90+ days", "openRequests": 45 }
+    ]
+
 ## Running
 
     ./mvnw spring-boot:run
