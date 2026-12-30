@@ -95,6 +95,30 @@ Each item has `origin`, `type`, `requests`, `completed`, `medianHours` and `p90H
       { "origin": "Mobile App", "type": "Pothole", "requests": 1500, "completed": 1480, "medianHours": 40.0, "p90Hours": 180.0 }
     ]
 
+### GET /api/areas
+
+Response time by Chicago community area, for every type or for one type with `?type=`. Backed by
+`mart.v_area_type`. Comparing areas within a single type is the meaningful view; across all types
+it mostly reflects which kinds of requests each area files. `areaName` is null for an area number
+not in the reference table.
+
+    GET /api/areas?type=Pothole
+
+    [
+      { "communityArea": 8, "areaName": "Near North Side", "type": "Pothole", "requests": 400, "completed": 390, "medianHours": 50.0, "p90Hours": 220.0 }
+    ]
+
+### GET /api/areas/map
+
+One point per community area (the average location of its requests), for plotting on a map.
+Backed by `mart.v_area_centroid`.
+
+    GET /api/areas/map
+
+    [
+      { "communityArea": 8, "areaName": "Near North Side", "latitude": 41.9, "longitude": -87.63, "requests": 400 }
+    ]
+
 ## Running
 
     ./mvnw spring-boot:run
