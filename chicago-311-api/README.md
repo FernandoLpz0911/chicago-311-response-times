@@ -27,6 +27,28 @@ Example:
       { "month": "2024-02-01", "requests": 1200, "completed": 900, "medianHours": 10.0, "p90Hours": 60.0 }
     ]
 
+### GET /api/types
+
+Each service-request type over the whole period, the longest median wait first. Backed by
+`mart.v_type_summary`. A type with no completed requests keeps a null median and sorts last.
+
+Each item has:
+
+- `type`: the service-request type
+- `requests`: all requests of that type
+- `completed`: how many have been closed
+- `medianHours`: median hours from open to close (null when nothing completed)
+- `p90Hours`: 90th-percentile hours from open to close (null when nothing completed)
+
+Example:
+
+    GET /api/types
+
+    [
+      { "type": "Pothole", "requests": 5000, "completed": 4800, "medianHours": 48.0, "p90Hours": 240.0 },
+      { "type": "Graffiti Removal", "requests": 3000, "completed": 2950, "medianHours": 12.0, "p90Hours": 36.0 }
+    ]
+
 ## Running
 
     ./mvnw spring-boot:run
