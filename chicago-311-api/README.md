@@ -45,8 +45,8 @@ Example:
     GET /api/types
 
     [
-      { "type": "Pothole", "requests": 5000, "completed": 4800, "medianHours": 48.0, "p90Hours": 240.0 },
-      { "type": "Graffiti Removal", "requests": 3000, "completed": 2950, "medianHours": 12.0, "p90Hours": 36.0 }
+      { "type": "Pothole in Street Complaint", "requests": 5000, "completed": 4800, "medianHours": 48.0, "p90Hours": 240.0 },
+      { "type": "Graffiti Removal Request", "requests": 3000, "completed": 2950, "medianHours": 12.0, "p90Hours": 36.0 }
     ]
 
 ### GET /api/types/monthly
@@ -54,10 +54,10 @@ Example:
 The monthly series for every type, or for one type with `?type=`. Backed by `mart.v_type_month`.
 Fields match `/api/city/monthly` with an added `type`.
 
-    GET /api/types/monthly?type=Pothole
+    GET /api/types/monthly?type=Pothole%20in%20Street%20Complaint
 
     [
-      { "type": "Pothole", "month": "2024-01-01", "requests": 500, "completed": 480, "medianHours": 48.0, "p90Hours": 240.0 }
+      { "type": "Pothole in Street Complaint", "month": "2024-01-01", "requests": 500, "completed": 480, "medianHours": 48.0, "p90Hours": 240.0 }
     ]
 
 ### GET /api/backlog
@@ -77,8 +77,8 @@ Example:
     GET /api/backlog
 
     [
-      { "type": "Pothole", "ageBucket": "4: 30-90 days", "openRequests": 120 },
-      { "type": "Pothole", "ageBucket": "5: 90+ days", "openRequests": 45 }
+      { "type": "Pothole in Street Complaint", "ageBucket": "4: 30-90 days", "openRequests": 120 },
+      { "type": "Pothole in Street Complaint", "ageBucket": "5: 90+ days", "openRequests": 45 }
     ]
 
 ### GET /api/channels
@@ -88,11 +88,11 @@ with `?type=`. Backed by `mart.v_origin`.
 
 Each item has `origin`, `type`, `requests`, `completed`, `medianHours` and `p90Hours`.
 
-    GET /api/channels?type=Pothole
+    GET /api/channels?type=Pothole%20in%20Street%20Complaint
 
     [
-      { "origin": "Phone Call", "type": "Pothole", "requests": 2000, "completed": 1900, "medianHours": 60.0, "p90Hours": 300.0 },
-      { "origin": "Mobile App", "type": "Pothole", "requests": 1500, "completed": 1480, "medianHours": 40.0, "p90Hours": 180.0 }
+      { "origin": "Mobile Device", "type": "Pothole in Street Complaint", "requests": 1500, "completed": 1480, "medianHours": 40.0, "p90Hours": 180.0 },
+      { "origin": "Phone Call", "type": "Pothole in Street Complaint", "requests": 2000, "completed": 1900, "medianHours": 60.0, "p90Hours": 300.0 }
     ]
 
 ### GET /api/areas
@@ -102,10 +102,10 @@ Response time by Chicago community area, for every type or for one type with `?t
 it mostly reflects which kinds of requests each area files. `areaName` is null for an area number
 not in the reference table.
 
-    GET /api/areas?type=Pothole
+    GET /api/areas?type=Pothole%20in%20Street%20Complaint
 
     [
-      { "communityArea": 8, "areaName": "Near North Side", "type": "Pothole", "requests": 400, "completed": 390, "medianHours": 50.0, "p90Hours": 220.0 }
+      { "communityArea": 8, "areaName": "NEAR NORTH SIDE", "type": "Pothole in Street Complaint", "requests": 400, "completed": 390, "medianHours": 50.0, "p90Hours": 220.0 }
     ]
 
 ### GET /api/areas/map
@@ -116,7 +116,7 @@ Backed by `mart.v_area_centroid`.
     GET /api/areas/map
 
     [
-      { "communityArea": 8, "areaName": "Near North Side", "latitude": 41.9, "longitude": -87.63, "requests": 400 }
+      { "communityArea": 8, "areaName": "NEAR NORTH SIDE", "latitude": 41.9, "longitude": -87.63, "requests": 400 }
     ]
 
 ## Running
