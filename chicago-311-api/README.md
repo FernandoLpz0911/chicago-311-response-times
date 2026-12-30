@@ -81,6 +81,20 @@ Example:
       { "type": "Pothole", "ageBucket": "5: 90+ days", "openRequests": 45 }
     ]
 
+### GET /api/channels
+
+Response time by how a request came in (phone, web, app) within each type, or for one type
+with `?type=`. Backed by `mart.v_origin`.
+
+Each item has `origin`, `type`, `requests`, `completed`, `medianHours` and `p90Hours`.
+
+    GET /api/channels?type=Pothole
+
+    [
+      { "origin": "Phone Call", "type": "Pothole", "requests": 2000, "completed": 1900, "medianHours": 60.0, "p90Hours": 300.0 },
+      { "origin": "Mobile App", "type": "Pothole", "requests": 1500, "completed": 1480, "medianHours": 40.0, "p90Hours": 180.0 }
+    ]
+
 ## Running
 
     ./mvnw spring-boot:run
