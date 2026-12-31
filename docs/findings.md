@@ -15,6 +15,9 @@ query on the current data and writes one CSV each to `docs/numbers/`.
 Response time is `closed_date - created_date` for completed requests. All figures are
 medians unless stated, because a few requests that stay open for years would distort a mean.
 
+The charts below are from the [Tableau workbook](https://public.tableau.com/app/profile/fernando.lopez5518/viz/Chicago311ResponseTimes/Chicago311responsetimes), where you
+can hover for exact figures and look up any other request type.
+
 Caveats that apply to every finding:
 
 - Requests that are still open have no response time, so they are left out. The slowest requests
@@ -30,6 +33,8 @@ Caveats that apply to every finding:
   `SET chi311.min_minutes = 0` first.
 
 ## 1. Some services help most people within days but leave one in ten waiting more than a year
+
+![Median and 90th percentile wait for the six request types with the longest tails](img/dashboard-1-long-waits.png)
 
 For the request types below, the median wait is reasonable, but the slowest 10% wait many times
 longer. The table shows the types with the largest gap between the 90th percentile and the median
@@ -54,6 +59,8 @@ requests on the same day, rather than from work done late. The data does not sep
 Because open requests are excluded, the real tail is longer than shown.
 
 ## 2. Where you live changes how fast the same problem gets fixed
+
+![Map of median days to close an abandoned vehicle complaint by community area, and the spread between areas for ten request types](img/dashboard-2-where-you-live.png)
 
 For each of the 10 most-requested types, the query compares the community area with the
 fastest median response to the one with the slowest (areas with at least 50 completed requests
@@ -84,6 +91,8 @@ it covers many different kinds of problem, so the gap may reflect what gets repo
 area as much as how fast it is handled.
 
 ## 3. Cart repairs and potholes have slowed down; rat baiting and building violations have sped up
+
+![Median days to close by month for the ten most common request types, 2023 to 2026](img/dashboard-3-trends.png)
 
 Median response time by year of request for the 10 most-requested types:
 
@@ -121,6 +130,8 @@ gives the medians above with open requests counted as "at least this long so far
 
 ## 4. How you report a problem mostly does not matter, except for building violations
 
+![Median days to close by phone, website and app for ten request types](img/dashboard-4-how-you-report.png)
+
 The query compares the median response by intake channel (phone, website, mobile app) within each
 of the 10 most-requested types, so the mix of request types on each channel does not decide the
 answer.
@@ -142,3 +153,10 @@ Query: [sql/analysis/04_origin_effect.sql](../sql/analysis/04_origin_effect.sql)
 The data does not say why phone reports of building violations are slower. Because
 the type covers many kinds of problem, phone and website reports may describe different
 problems, which would mean the channel is not the cause.
+
+## Look up another request type
+
+The last page of the workbook shows the trend, map, reporting channels and open requests for any
+one request type. This is Building Violation.
+
+![Trend, reporting channel, open requests and map for building violations](img/dashboard-5-explore.png)
