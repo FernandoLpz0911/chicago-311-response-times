@@ -30,7 +30,12 @@ SQL that produced it in [sql/analysis/](sql/analysis/).
 
 ## Dashboards
 
-The Tableau workbook is not published yet. `chi311 export` writes the CSVs it will use.
+The [Tableau workbook](https://public.tableau.com/app/profile/fernando.lopez5518/viz/Chicago311ResponseTimes/Chicago311responsetimes) is on Tableau Public.
+It is a five-page story: one page for each finding above, then a page where you pick a request
+type and see its trend, map, reporting channels and open requests. It is built from the CSVs
+that `chi311 export` writes, using data through 2026-11-01.
+
+[![Tableau dashboard with a map of median days to close an abandoned vehicle complaint in each community area, next to the fastest and slowest areas for ten request types](docs/img/dashboard-2-where-you-live.png)](https://public.tableau.com/app/profile/fernando.lopez5518/viz/Chicago311ResponseTimes/Chicago311responsetimes)
 
 ## API
 
